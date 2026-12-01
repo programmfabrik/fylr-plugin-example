@@ -29,7 +29,7 @@ if not todo:
 for idx, rec in enumerate(todo):
     obj = {
         "_objecttype": objecttype,
-        "_mask": "_all_fields",
+        "_mask": "_preferred",
         objecttype: {"_version": 1, field: rec["title"]},
     }
     status, answer = api(info, "POST", "/api/v1/db/" + objecttype, [obj])
