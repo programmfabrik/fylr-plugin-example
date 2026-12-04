@@ -8,14 +8,19 @@
 //   probe   report the received base_fields_only flag in _comment (storable)
 //   probe_standard
 //           report the received _standard (and _current's) in _comment
+//   probe_keys
+//           report the keys of the objecttype block it received (and of
+//           _current's) in _comment
 //   field   answer with a field value             (fylr must reject in bfo mode)
 //   parent  answer with a parent edge             (fylr must reject in bfo mode)
 //   tags    answer with _tags                     (storable, must be accepted)
 //   noop    answer "nothing changed"
 //
-// The script serves both transports: as a transition_db_pre_save callback the
+// The script serves three transports: as a transition_db_pre_save callback the
 // parameters arrive in the posted info, as a webhook extension they arrive in
-// the URL query of info.json (argv).
+// the URL query of info.json (argv), and as a db_pre_save step that runs in base
+// fields only saves (manifest "base_fields_only: true", fylr #83046) they are
+// the query of the POST /db request in the posted info.
 
 let info = undefined
 if (process.argv.length >= 3) {
@@ -88,6 +93,13 @@ process.stdin.on('end', () => {
                     return t ? t[Object.keys(t)[0]] : ""
                 }
                 obj._comment = `standard=${text(obj._standard)} current=${text(obj._current?._standard)}`
+                break
+            }
+            case "probe_keys": {
+                // the keys of the objecttype block: in base fields only mode
+                // fylr sends no field values, in a normal save all of them
+                const keys = (o) => Object.keys(o || {}).sort().join(",")
+                obj._comment = `keys=${keys(obj[ot])} current=${keys(obj._current?.[ot])}`
                 break
             }
             case "field":

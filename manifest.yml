@@ -532,8 +532,53 @@ callbacks:
           type: objecttype
           objecttypes:
             - token_check
+      # also runs in "base fields only" saves, which change only tags and
+      # pool (fylr #83046): the step gets "base_fields_only": true in its info
+      # and no field values, and an answer with field values fails the save.
+      # The script's "mode" is the query parameter "mode" of the POST /db.
+      - name: "base fields only: answer as the query parameter 'mode' says"
+        callback: base_fields_only
+        base_fields_only: true
+        filter:
+          type: objecttype
+          objecttypes:
+            - db_pre_save_bfo
+      # example of a step that also runs in "base fields only" saves (fylr
+      # #83046) and tells them from regular saves by info.base_fields_only:
+      # it keeps the field "tags_text" in step with the tags, see the script
+      - name: "keep 'tags_text' in step with the tags"
+        callback: tags_to_field
+        base_fields_only: true
+        filter:
+          type: objecttype
+          objecttypes:
+            - tags_to_field
 
     callbacks:
+      tags_to_field:
+        exec:
+          service: "node"
+          commands:
+            - prog: "node"
+              stdin:
+                type: body
+              stdout:
+                type: body
+              args:
+                - type: "value"
+                  value: "%_exec.pluginDir%/server/db_pre_save+webhook/tags_to_field.js"
+      base_fields_only:
+        exec:
+          service: "node"
+          commands:
+            - prog: "node"
+              stdin:
+                type: body
+              stdout:
+                type: body
+              args:
+                - type: "value"
+                  value: "%_exec.pluginDir%/server/db_pre_save+webhook/base_fields_only.js"
       validation_errors:
         exec:
           service: "node"
