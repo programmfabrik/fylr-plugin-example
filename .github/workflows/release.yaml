@@ -30,7 +30,9 @@ jobs:
       - name: Install golang
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          # the newest patch release, not the one in the runner's tool cache
+          go-version: "1.27"
+          check-latest: true
           # a plugin repo has no go.mod for the dependency cache to key on
           cache: false
 
@@ -100,7 +102,9 @@ jobs:
       - name: Install golang
         uses: actions/setup-go@v6
         with:
-          go-version: "1.26"
+          # the newest patch release, not the one in the runner's tool cache
+          go-version: "1.27"
+          check-latest: true
           cache: false
 
       - name: Notify the marketplace
